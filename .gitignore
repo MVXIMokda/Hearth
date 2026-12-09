@@ -1,0 +1,39 @@
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large model weights & vendored repos (downloaded via scripts/download_weights.py or ultralytics)
+models/f5_tts_ru/*.safetensors
+models/f5_tts_ru/.parts_*
+models/yolov8s.pt
+third_party/
+
+# Runtime SQLite databases & generated outputs (created automatically on startup)
+data/outputs/
+data/mpl_cache/
+data/yolo_config/
+data/diary.db
+data/diary.db-wal
+data/diary.db-shm
+data/chats.db
+data/chats.db-wal
+data/chats.db-shm
+data/rag_vectors.db
+data/rag_vectors.db-wal
+data/rag_vectors.db-shm
+
+# User-uploaded custom voice samples
+assets/ref_voice/custom/
+
+# Logs & temporary files
+*.log
+*.tmp
