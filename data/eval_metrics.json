@@ -1,0 +1,15 @@
+{
+  "rag_chunks": 23,
+  "rag_docs": 7,
+  "rag_latency_ms": 1323,
+  "stt_latency_ms": 1809,
+  "tts_latency_ms": 18500,
+  "tts_device": "mps",
+  "yolo_latency_ms": 66,
+  "yolo_cats": 3,
+  "avatar_segments_ms": 273,
+  "avatar_latentsync_ms": 81968,
+  "diary_workouts": 5,
+  "diary_tonnage": 105845.0,
+  "diary_log_ms": 2307
+}
