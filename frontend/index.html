@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hearth</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <meta name="theme-color" content="#1f1e1d" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        document.documentElement.dataset.theme = saved === "light" || saved === "dark" ? saved : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail (3 Focused Sections) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5V11.5a7.5 7.5 0 0 1 15 0v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 9C13.1 11.3 15.5 13.1 15.5 15.6A3.5 3.5 0 0 1 8.5 15.6C8.5 13.1 10.9 11.3 12 9Z" fill="currentColor"/></svg>
+          <span class="brand-title">Hearth</span>
+        </div>
+
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="Тема оформления">
+          <span class="theme-thumb" id="theme-thumb" aria-hidden="true"></span>
+          <button type="button" class="theme-btn" id="theme-btn-light" aria-label="Светлая тема" aria-pressed="false" title="Светлая тема">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+          <button type="button" class="theme-btn" id="theme-btn-dark" aria-label="Тёмная тема" aria-pressed="true" title="Тёмная тема">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="sidebar-new-chat" id="assistant-clear-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Новый чат</span>
+      </button>
+
+      <nav class="nav-tabs" id="nav-tabs" aria-label="Разделы">
+        <div class="nav-indicator" id="nav-indicator" aria-hidden="true"></div>
+
+        <button type="button" class="nav-btn active" data-tab="tab1">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="nav-label">Ассистент</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="tab4">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="nav-label">ИИ-Аватар</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="tab5">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+          <span class="nav-label">Дневник тренировок</span>
+        </button>
+      </nav>
+
+      <div class="chat-history-section" aria-label="История чатов">
+        <div class="chat-history-head">Чаты</div>
+        <div class="chat-history-list" id="chat-history-list">
+          <div class="chat-history-empty">История пока пуста</div>
+        </div>
+      </div>
+
+      <!-- Compact Segmented Ring Status Trigger & Popover -->
+      <div class="sidebar-footer">
+        <div class="status-popover hidden" id="status-popover" role="region" aria-label="Состояние системы">
+          <div class="status-title">Статус системы</div>
+          <div class="status-grid" id="status-grid">
+            <div class="status-row"><span>Ollama LLM</span><span class="dot" id="st-ollama">...</span></div>
+            <div class="status-row"><span>Фрагменты БЗ</span><span class="mono-val" id="st-chunks">0</span></div>
+            <div class="status-row"><span>F5-TTS RU</span><span class="dot" id="st-tts">...</span></div>
+            <div class="status-row"><span>LatentSync</span><span class="dot" id="st-ls">...</span></div>
+          </div>
+        </div>
+        <button type="button" class="status-trigger-btn" id="status-popover-btn" aria-expanded="false" aria-controls="status-popover" title="Статус системы">
+          <svg class="status-ring-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M 19.5 4 A 14 14 0 0 1 25.8 29.8" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M 19.2 31.9 A 14 14 0 0 1 4.1 17.5" stroke="var(--ink)" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M 6.0 10.6 A 14 14 0 0 1 13.0 4.9" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+          <span class="status-trigger-label">Статус</span>
+          <span class="status-pill-dot" id="st-summary-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- ==================== SECTION 1: UNIFIED MULTIMODAL ASSISTANT ==================== -->
+      <section class="tab-panel active" id="tab1">
+        <header class="tab-header">
+          <h2>Ассистент</h2>
+          <div class="header-actions">
+            <button type="button" class="header-ghost-btn" id="toggle-kb-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              <span>База знаний</span>
+            </button>
+            <button type="button" class="header-ghost-btn" id="toggle-refvoice-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>Голос</span>
+            </button>
+            <button type="button" class="header-ghost-btn" id="toggle-settings-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+              <span>Настройки</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Knowledge Base Drawer -->
+        <div class="kb-drawer hidden" id="kb-drawer">
+          <div class="kb-drawer-head">
+            <span>Индексированные документы</span>
+            <label class="btn-secondary btn-sm">
+              Загрузить .txt / .md
+              <input type="file" id="kb-file-input" accept=".txt,.md" hidden />
+            </label>
+          </div>
+          <div class="kb-list" id="kb-doc-list">Загрузка...</div>
+        </div>
+
+        <!-- Reference Voice Drawer -->
+        <div class="kb-drawer hidden" id="refvoice-drawer">
+          <div class="kb-drawer-head">
+            <span>Образец голоса для F5-TTS</span>
+          </div>
+          <form class="refvoice-form" id="refvoice-form">
+            <input type="file" id="refvoice-file" accept="audio/*" required />
+            <input type="text" id="refvoice-text" placeholder="Точный текст, который произносится в образце..." required />
+            <button type="submit" class="btn-primary btn-sm">Применить</button>
+          </form>
+          <div class="muted-note" id="refvoice-status">Используется встроенный образец голоса.</div>
+        </div>
+
+        <!-- Assistant Settings Drawer -->
+        <div class="kb-drawer hidden" id="settings-drawer">
+          <div class="kb-drawer-head">
+            <span>Настройки ассистента</span>
+          </div>
+          <label class="settings-toggle-row" for="strict-rag-toggle">
+            <div class="settings-toggle-copy">
+              <span class="settings-toggle-title">Строгий режим «Только БЗ»</span>
+              <span class="settings-toggle-sub">Отвечать только по документам базы знаний без общих знаний модели</span>
+            </div>
+            <input type="checkbox" class="settings-switch" id="strict-rag-toggle" />
+          </label>
+          <div class="settings-sep"></div>
+          <div class="settings-nn-row">
+            <div class="settings-toggle-copy">
+              <span class="settings-toggle-title">Нейросеть WorkoutDiaryNet (PyTorch)</span>
+              <span id="nn-metrics-line" class="mono-note">Загрузка метрик...</span>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="nn-retrain-btn">Дообучить на дневнике</button>
+          </div>
+        </div>
+
+        <!-- Hidden file inputs triggered by + menu -->
+        <input type="file" id="vision-file-input" accept="image/*" hidden />
+        <input type="file" id="tab2-audio-file" accept="audio/*" hidden />
+
+        <!-- Drag & Drop Overlay -->
+        <div class="drop-overlay hidden" id="drop-overlay">
+          <div class="drop-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>Отпустите файл: фото для YOLO или документ (.txt/.md) в базу знаний</span>
+          </div>
+        </div>
+
+        <!-- Unified Chat Stream -->
+        <div class="chat-scroll" id="tab1-messages">
+          <div class="empty-hero" id="assistant-hero">
+            <svg class="hero-spark" width="52" height="52" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5V11.5a7.5 7.5 0 0 1 15 0v8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 9C13.1 11.3 15.5 13.1 15.5 15.6A3.5 3.5 0 0 1 8.5 15.6C8.5 13.1 10.9 11.3 12 9Z" fill="currentColor"/></svg>
+            <h1 class="hero-title">Чем помочь?</h1>
+            <p class="hero-lead">Универсальный локальный ИИ-ассистент с поиском по базе знаний, голосом и зрением</p>
+            <div class="chip-grid">
+              <button type="button" class="prompt-chip" data-action="ask" data-q="Объясни простыми словами, как работает градиентный спуск и зачем нужен learning rate.">
+                <span class="chip-title">Объяснить ML</span>
+                <span class="chip-sub">Градиентный спуск и learning rate простыми словами</span>
+              </button>
+              <button type="button" class="prompt-chip" data-action="ask" data-q="Я жму 100 кг на 7 повторений, какой разовый максимум?">
+                <span class="chip-title">Рассчитать 1ПМ</span>
+                <span class="chip-sub">Жим 100 кг на 7 повторений по Эпли</span>
+              </button>
+              <button type="button" class="prompt-chip" data-action="sample" data-sample="three_kittens.jpg" data-q="Сколько котят на картинке?">
+                <span class="chip-title">Проверить YOLO на фото</span>
+                <span class="chip-sub">Посчитать котят на тестовом снимке</span>
+              </button>
+              <button type="button" class="prompt-chip" data-action="ask" data-q="Напиши функцию бинарного поиска на Python и объясни её сложность.">
+                <span class="chip-title">Код на Python</span>
+                <span class="chip-sub">Бинарный поиск и оценка сложности O(log n)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Original Multimodal Command Dock -->
+        <div class="composer-wrap">
+          <div class="command-dock">
+            <!-- Attachment Preview Bar -->
+            <div class="attachment-bar hidden" id="attachment-bar">
+              <img id="attachment-thumb" class="attachment-thumb" src="" alt="Вложение" />
+              <div class="attachment-info">
+                <span class="attachment-name" id="attachment-name"></span>
+                <span class="attachment-tag">YOLO детекция</span>
+              </div>
+              <button type="button" class="icon-btn" id="attachment-clear" aria-label="Убрать вложение" title="Убрать вложение">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <!-- Main Prompt Form -->
+            <form class="dock-form" id="assistant-form">
+              <textarea id="assistant-input" rows="1" placeholder="Спросите что угодно, прикрепите фото или запишите голос..." autocomplete="off"></textarea>
+            </form>
+
+            <!-- Bottom Dock Tool Rail -->
+            <div class="dock-rail">
+              <div class="dock-left">
+                <div class="attach-wrap">
+                  <button type="button" class="dock-tool-btn" id="attach-menu-btn" aria-label="Добавить вложение" aria-expanded="false" aria-haspopup="menu" title="Добавить">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+
+                  <div class="attach-popover hidden" id="attach-popover" role="menu">
+                    <button type="button" class="popover-item" id="menu-attach-image" role="menuitem">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      <span>Прикрепить фото (YOLO)</span>
+                    </button>
+                    <button type="button" class="popover-item" id="menu-sample-kittens" role="menuitem">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+                      <span>Пример: 3 котёнка</span>
+                    </button>
+                    <button type="button" class="popover-item" id="menu-sample-gym" role="menuitem">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+                      <span>Пример: Спортзал</span>
+                    </button>
+                    <div class="popover-sep"></div>
+                    <button type="button" class="popover-item" id="menu-attach-audio" role="menuitem">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                      <span>Загрузить аудиофайл</span>
+                    </button>
+                    <button type="button" class="popover-item" id="menu-attach-kb" role="menuitem">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      <span>Добавить документ в БЗ</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dock-right">
+                <div class="inline-wave-pill hidden" id="assistant-rec-pill">
+                  <div class="voice-wave" id="assistant-wave" aria-hidden="true">
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                  </div>
+                  <span class="rec-timer" id="assistant-rec-timer">0:00</span>
+                </div>
+
+                <button type="button" class="dock-tool-btn" id="assistant-mic-btn" aria-label="Записать голосовой вопрос" title="Записать голос">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                </button>
+
+                <button type="submit" form="assistant-form" class="dock-send-btn" id="assistant-send-btn" aria-label="Отправить" title="Отправить">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: STANDALONE AI AVATAR ==================== -->
+      <section class="tab-panel" id="tab4">
+        <header class="tab-header">
+          <h2>ИИ-Аватар</h2>
+          <div class="header-actions">
+            <span class="muted-note" id="avatar-upload-status"></span>
+            <label class="btn-secondary btn-sm">
+              Загрузить фото / видео
+              <input type="file" id="avatar-media-input" accept="image/*,video/*" hidden />
+            </label>
+          </div>
+        </header>
+
+        <div class="workspace-scroll">
+          <div class="avatar-stage-wrap">
+            <div class="avatar-frame">
+              <video id="avatar-video" src="/assets/avatar/segments/idle.mp4" autoplay loop muted playsinline controls></video>
+            </div>
+            <div class="avatar-controls-row">
+              <label class="select-group">
+                <span>Режим</span>
+                <select id="avatar-mode">
+                  <option value="segments">Видеоотрезки</option>
+                  <option value="latentsync">LatentSync v1.5</option>
+                </select>
+              </label>
+              <label class="select-group">
+                <span>Клип</span>
+                <select id="avatar-segment">
+                  <option value="base_talk_1.mp4">base_talk_1.mp4</option>
+                  <option value="base_talk_2.mp4">base_talk_2.mp4</option>
+                  <option value="base_talk_3.mp4">base_talk_3.mp4</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="card avatar-transcript-card hidden" id="avatar-response-card">
+            <div class="muted-note" id="avatar-user-said"></div>
+            <div class="answer-body" id="avatar-reply-text"></div>
+            <div class="avatar-meta-row">
+              <div class="muted-note" id="avatar-meta"></div>
+              <button type="button" class="copy-btn hidden" id="avatar-replay-btn">Повторить видео</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer-box" id="tab4-form">
+            <button type="button" class="btn-mic-sm" id="tab4-mic-btn" title="Задать вопрос голосом" aria-label="Задать вопрос голосом">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </button>
+            <div class="voice-wave inline-sm hidden" id="tab4-wave" aria-hidden="true">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+            <input type="text" id="tab4-input" placeholder="Вопрос аватару..." autocomplete="off" />
+            <button type="submit" class="btn-primary">Отправить</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 3: REDESIGNED WORKOUT DIARY ==================== -->
+      <section class="tab-panel" id="tab5">
+        <header class="tab-header">
+          <h2>Дневник тренировок</h2>
+          <div class="header-actions">
+            <button type="button" class="btn-secondary btn-sm" id="diary-refresh-btn">Обновить</button>
+            <button type="button" class="btn-primary btn-sm" id="open-workout-modal-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Тренировка</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="workspace-scroll diary-workspace">
+          <!-- 5-Column Progress KPI Strip -->
+          <div class="kpi-strip kpi-strip-5">
+            <div class="kpi-cell">
+              <span class="kpi-label">Прогресс силовых</span>
+              <strong id="kpi-strength-delta">0%</strong>
+              <span class="kpi-sub">Расчётный 1ПМ</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Ср. длительность</span>
+              <strong id="kpi-avg-duration">0 мин</strong>
+              <span class="kpi-sub">За тренировку</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Вес тела</span>
+              <strong id="kpi-body-weight">—</strong>
+              <span class="kpi-sub" id="kpi-bw-delta">Динамика</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Общий тоннаж</span>
+              <strong id="kpi-tonnage">0 кг</strong>
+              <span class="kpi-sub" id="kpi-workouts-sub">0 тренировок</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Средний RPE</span>
+              <strong id="kpi-rpe">0</strong>
+              <span class="kpi-sub">Интенсивность</span>
+            </div>
+          </div>
+
+          <!-- 2-Column Flat Charts -->
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-label">Тоннаж по тренировкам (кг)</div>
+              <div class="svg-chart" id="chart-tonnage"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Объём по группам мышц (подходы)</div>
+              <div class="svg-chart" id="chart-muscles"></div>
+            </div>
+          </div>
+
+          <!-- Clean Scannable History with Expandable "Подробнее" -->
+          <div class="card card-rows">
+            <div class="card-head-padded">
+              <span class="card-label">История тренировок</span>
+              <span class="muted-note" id="history-count-label"></span>
+            </div>
+            <div id="diary-history" class="diary-history">Загрузка...</div>
+          </div>
+        </div>
+
+        <!-- Floating AI Analytics Launcher & Docked Chat Panel -->
+        <button type="button" class="diary-chat-fab" id="diary-chat-fab" aria-expanded="false" aria-controls="diary-chat-panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Аналитика ИИ</span>
+        </button>
+
+        <aside class="diary-chat-panel hidden" id="diary-chat-panel" aria-label="Чат аналитики дневника">
+          <div class="chat-panel-head">
+            <div>
+              <strong>Аналитика дневника</strong>
+              <span class="muted-note">RAG и история тренировок</span>
+            </div>
+            <div class="chat-panel-actions">
+              <button type="button" class="icon-btn" id="diary-chat-expand" aria-label="Развернуть чат" aria-expanded="false" title="Развернуть / свернуть чат">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="diary-chat-close" aria-label="Закрыть чат">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-panel-messages" id="diary-chat-messages">
+            <div class="chat-panel-empty">
+              <p>Спросите о прогрессе в упражнениях, восстановлении или когда добавлять рабочий вес.</p>
+              <div class="mini-chips">
+                <button type="button" class="mini-chip" data-diary-q="Как выросли мои силовые и какой жим лёжа?">Динамика силовых</button>
+                <button type="button" class="mini-chip" data-diary-q="Стоит ли повышать вес или нужна разгрузка deload?">Нужен ли deload?</button>
+              </div>
+            </div>
+          </div>
+
+          <form class="chat-panel-form" id="diary-ask-form">
+            <input type="text" id="diary-ask-input" placeholder="Спросить по дневнику..." autocomplete="off" />
+            <button type="submit" class="dock-send-btn" aria-label="Отправить вопрос">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </form>
+        </aside>
+
+        <!-- Add Workout Modal Sheet (+ Button) -->
+        <div class="modal-backdrop hidden" id="workout-modal" role="dialog" aria-modal="true" aria-labelledby="workout-modal-title">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 id="workout-modal-title">Новая тренировка</h3>
+              <button type="button" class="icon-btn" id="close-workout-modal-btn" aria-label="Закрыть окно">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <!-- Voice Recording Hero Zone with Live Equalizer -->
+            <div class="voice-hero-zone" id="diary-voice-zone">
+              <button type="button" class="voice-hero-btn" id="diary-mic-btn" aria-label="Надиктовать тренировку голосом">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+              <div class="voice-hero-copy">
+                <span id="diary-mic-status">Надиктовать голосом</span>
+                <div class="voice-wave hero-wave" id="diary-wave" aria-hidden="true">
+                  <span class="wave-bar"></span>
+                  <span class="wave-bar"></span>
+                  <span class="wave-bar"></span>
+                  <span class="wave-bar"></span>
+                  <span class="wave-bar"></span>
+                  <span class="wave-bar"></span>
+                  <span class="wave-bar"></span>
+                </div>
+              </div>
+              <span class="rec-timer" id="diary-rec-timer">0:00</span>
+            </div>
+
+            <form class="modal-form" id="diary-log-form">
+              <div class="field-group">
+                <label for="diary-log-input">Описание упражнений</label>
+                <textarea id="diary-log-input" rows="3" placeholder="Жим лёжа 4×7 100 кг, тяга верхнего блока 4×10 93 кг, бабочка на грудь 3×10 81 кг, RPE 8"></textarea>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="diary-duration-input">Длительность (мин)</label>
+                  <input type="number" id="diary-duration-input" min="5" max="240" value="120" />
+                </div>
+                <div class="field-group">
+                  <label for="diary-bw-input">Вес тела (кг)</label>
+                  <input type="number" id="diary-bw-input" min="30" max="250" step="0.1" placeholder="86.0" />
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <label class="chk-inline">
+                  <input type="checkbox" id="diary-speak-chk" />
+                  <span>Озвучить совет (F5-TTS)</span>
+                </label>
+                <button type="submit" class="btn-primary">Записать</button>
+              </div>
+            </form>
+
+            <div class="diary-feedback hidden" id="diary-latest-feedback">
+              <div id="diary-latest-text"></div>
+              <audio id="diary-latest-audio" class="hidden" controls></audio>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
